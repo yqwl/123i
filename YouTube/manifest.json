@@ -2,28 +2,50 @@
   "schema": 1,
   "id": "com.idj.ext.youtube",
   "name": "YouTube",
-  "version": "1.0.12",
+  "version": "1.0.11",
   "author": {
-    "name": "自制插件"
+    "name": "py 蜘蛛改写"
   },
-  "description": "YouTube 视频插件",
+  "description": "YouTube（www.youtube.com，Innertube 接口）。21 个分类与原 py CLASSES 1:1（动漫/短剧/电视剧/电影/战争片/沙雕动漫/新闻/首页/Shorts/音乐/直播/学习/纪录片/综艺/体育/科技/时尚/科普/新闻直播/4K/直播台；原 py 登录三类仅在配 cookie 时出现，插件无登录配置、与原 py 无 cookie 时一致未列），含 91 个直播台直列；列表解析、标题清洗、合集去重与季度分组、筛选转查询、详情（player+oembed 兜底+相关视频线）与播放（VISIONOS HLS/多端回退、主清单预解析到子清单）均与原 py 一致。由内置 py 蜘蛛改写。 v1.0.1 修复: visitorData 轻量预热+持久化,解决冷启动取流 LOGIN_REQUIRED 风控;取流失败自动刷新 visitorData 重试并按 VISIONOS/IOS/ANDROID_VR/ANDROID 多端回退;超时58s→12s;默认 HLS 线路 avc1 上限720p 防卡顿(1080p/4K 仍有独立线路);分页 continuation 丢失时自动重放前页;详情补 episodes;移除订阅更新地址防覆盖。 v1.0.2 修复: HLS 变体清单为纯视频无音频、4K vp9 fMP4 变体在播放器报 HTTP 404,改为返回带音频的自适应主清单,画质线按主清单实际高度出现(无 4K 源不显示 4K),移除无源的 DASH 线,新增流畅线(360p 合并 mp4 实测探测通过才返回,否则回退 HLS);启动优化: 详情阶段并行预取播放地址+流畅地址并缓存30分钟,play 命中缓存零请求,冷启动 play 不再抓主清单,visitorData 预热去重。 v1.0.3 修复: 部分视频(如《毒权01》AZ65Z7RmmHQ)风控更严,VISIONOS 无/旧 visitorData 返回 LOGIN_REQUIRED 且 IOS 只给加密分离流无 HLS,取流走死;改为 LOGIN_REQUIRED 时立即刷新 visitorData 重试 VISIONOS(详情预取也生效),visitorData 保存带时间戳 12 小时过期,流畅线兜底增加 ANDROID_VR itag18(探测通过才返回)。 v1.0.4 速度优化: visitorData 预热改 guide 接口(14KB,原 search 约550KB),列表/搜索/相关不再等 visitorData、响应顺带收获并持久化(浏览时即预热);详情取流与流畅 mp4 解析全并行,画质高度改从 player adaptiveFormats 读取不再下载主清单,详情不等 mp4 探测(后台补缓存),相关视频缓存30分钟且等待上限1.5秒;流畅线冷播放与 HLS 竞速先到先播。 v1.0.5 全流程审计优化: 列表流量 WEB→VISIONOS 通道(搜索55-400KB,原300KB-2.3MB;频道browse 630KB,原1.3MB;相关next 同步切换),分页支持 nextContinuationData;首页跳过恒为空的 FEwhat_to_watch browse 直达搜索(少1个串行请求,条目8→16);列表页 storage 缓存5分钟(含续页token),重复进分类/搜索零请求;频道无续页时不再重放第1页(原浪费0.8-1.3MB);封面改 4:3 hqdefault 480x360 填充竖卡(16:9 横图黑边大),Shorts 用竖图 frame0;条目补 author 与播放量/发布时间 desc;科普分类 3→20 条;空关键词不发请求;不存在视频详情直接报错不渲染假页面;列表超时12s→8s。 v1.0.6 修复: 流畅线 mp4 改只用 ANDROID 客户端合并流(ANDROID_VR itag18 要求有界 Range,播放器首载不带 Range 必 403,实测10/10;插件也无权设置 Range 头),无合并流时直接回退 HLS 主清单不再先撞一次失败;流畅线不再与 HLS 竞速,优先等合并 mp4(音轨在文件内),HLS 主清单音频为独立 EXT-X-MEDIA 轨、播放器可能不选导致无声,故只作兜底;流缓存 key 换版清掉旧 VR mp4 缓存。 v1.0.7 修复无声: 根源是 App 去广告本地化(EpisodeCache.localPlaylist/HLSLocal)只保留最高带宽 variant 清单并丢弃 EXT-X-MEDIA 音频轨,其防线正则要求 TYPE=AUDIO 在 URI 之前,而 YouTube 清单 URI 在前防线不触发,本地化后纯视频无声。HLS 线附带 hlsManifest 触发本地化失败回退,播放器直连远程主清单由 Media3 选默认音频轨;流畅线有 ANDROID 合并 mp4 时仍优先 mp4。 v1.0.8 真画质线路: 此前各 HLS 线返回同一自适应主清单,切换线路无变化;现详情后台解析主清单(25KB),每线生成单档自定义主清单(目标 variant+EXT-X-MEDIA 音频轨),variant/audio URL 附 ?a=| 使 App 本地化 bestVariant 的 java.net.URI 解析失败而保留自定义清单,播放器播本地主清单锁档且有声;线路按实际档位生成(流畅360/480/720/1080/1440/4K/8K),stream url 附 ?q= 区分本地清单缓存文件;流畅线 mp4 等待封顶1.2秒,超时走360p有声HLS。 v1.0.9 修复切线不生效: App EpisodeCache 缓存键为 vid+media.hashCode 不含线路,各画质线集 id 相同导致切线命中第一条线(流畅360)已解析缓存、play 不再被调用(UI 显示 4K 实际 360P);现每线集 id 唯一化为 vid@线路名强制重新解析,play 解析后缀定档;同时 play 一次返回全部画质 streams(选中档置首),App 可原生切画质;流缓存 key 换版。 v1.0.10 >1080p 说明与修复: HLS 主清单中 1440p/4K/8K 只有 VP9 fMP4(EXT-X-MAP)变体,1080p 及以下为 avc1 MPEG-TS,任何 client 都没有 avc1 的 >1080p;旧选档按最高码率会选到 VP9 profile2 HDR 10bit(如 32.6Mbps)而非 8bit(28Mbps),手机上更易卡/播不了;现按 avc1>VP9 8bit>AV1>VP9 HDR 10bit 选档、同类取最低码率,>1080p 线路改名标注 VP9(1440p VP9/4K VP9/8K VP9),回退顺序改为就近降档(4K→1440→1080);流缓存 key 换版。注意 >1080p 码率 9-28Mbps,节点带宽不足会缓冲,1080p avc1 为最稳档。 v1.0.11 修复裁切宽银幕视频(如2.39:1电影预告,高度1612/806/268等非标准值):此前档位只认标准高度,此类视频零档位、详情只剩一条\"1612p\"线且play不认该后缀导致取流失败切回流畅;现按YouTube宽度档归一命名(640x268=流畅360档、1920x806=1080p、3840x1612=4K VP9),详情生成全部档位线,play通用解析任意NNNp后缀、旧1612p线按实际高度匹配到4K档;流缓存key换版。",
   "type": "video",
   "adult": false,
-  "language": ["zh"],
+  "language": [
+    "zh"
+  ],
   "minAppVersion": "1.5",
   "entry": "main.js",
   "permissions": {
-    "http": {
-      "hosts": ["www.youtube.com", "youtube.com", "*.googlevideo.com", "*.youtube.com"]
-    },
-    "media": {
-      "hosts": ["*.googlevideo.com", "*.youtube.com"]
-    },
+    "http": [
+      "youtube.com",
+      "*.youtube.com",
+      "www.youtube.com",
+      "i.ytimg.com",
+      "*.ytimg.com",
+      "googlevideo.com",
+      "*.googlevideo.com",
+      "manifest.googlevideo.com"
+    ],
+    "media": [
+      "youtube.com",
+      "*.youtube.com",
+      "www.youtube.com",
+      "i.ytimg.com",
+      "*.ytimg.com",
+      "googlevideo.com",
+      "*.googlevideo.com",
+      "manifest.googlevideo.com"
+    ],
     "cloudflare": false,
     "storage": true,
     "login": false
   },
-  "capabilities": ["home", "category", "search", "detail", "play"],
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "play"
+  ],
   "settings": [],
-  "integrity": ""
+  "integrity": "sha256-zZOYYCRjRnM7pA9KPGY1cEetQpp0coVURF//agnjRR8="
 }
