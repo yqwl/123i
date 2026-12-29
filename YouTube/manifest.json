@@ -1,1 +1,29 @@
-
+{
+  "schema": 1,
+  "id": "com.idj.ext.youtube",
+  "name": "YouTube",
+  "version": "1.0.12",
+  "author": {
+    "name": "自制插件"
+  },
+  "description": "YouTube 视频插件",
+  "type": "video",
+  "adult": false,
+  "language": ["zh"],
+  "minAppVersion": "1.5",
+  "entry": "main.js",
+  "permissions": {
+    "http": {
+      "hosts": ["www.youtube.com", "youtube.com", "*.googlevideo.com", "*.youtube.com"]
+    },
+    "media": {
+      "hosts": ["*.googlevideo.com", "*.youtube.com"]
+    },
+    "cloudflare": false,
+    "storage": true,
+    "login": false
+  },
+  "capabilities": ["home", "category", "search", "detail", "play"],
+  "settings": [],
+  "integrity": ""
+}
